@@ -28,6 +28,7 @@ public class UCFuelHandler {
     static {
         // --- Items (vanilla coal 1600, blaze rod ~2400, stick 100) ---
         FUEL_ITEMS.put("compressed_coal",      14400);
+        FUEL_ITEMS.put("compressed_charcoal",  14400);
         FUEL_ITEMS.put("compressed_blaze_rod", 11200);
         FUEL_ITEMS.put("compressed_stick",       900);
 
