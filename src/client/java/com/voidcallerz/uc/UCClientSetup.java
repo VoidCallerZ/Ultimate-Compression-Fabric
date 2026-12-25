@@ -3,20 +3,42 @@ package com.voidcallerz.uc;
 import com.voidcallerz.uc.registry.UCBlocks;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
+import java.util.Set;
 
+/**
+ * Client-side look of the blocks: the biome tints, grouped the same
+ * way as vanilla. Leaves that are in no tint group (cherry, azalea, pale oak,
+ * poplar) already have coloured textures and must not be tinted.
+ */
 public class UCClientSetup {
+
+    private static final Set<String> BIOME_TINTED = Set.of(
+        "oak_leaves", "jungle_leaves", "acacia_leaves",
+        "dark_oak_leaves", "mangrove_leaves"
+    );
+    private static final Set<String> EVERGREEN    = Set.of("spruce_leaves");
+    private static final Set<String> BIRCH        = Set.of("birch_leaves");
+    private static final Set<String> GRASS_TINTED = Set.of("grass_block");
+
+    // Vanilla foliage colours. Written out because the FoliageColor names
+    // changed between Minecraft versions while the values did not.
+    private static final int FOLIAGE_DEFAULT   = -12012264;
+    private static final int FOLIAGE_EVERGREEN = -10380959;
+    private static final int FOLIAGE_BIRCH     = -8345771;
 
     private static final BlockTintSource FOLIAGE_TINT = new BlockTintSource() {
         @Override
         public int color(BlockState state) {
-            return FoliageColor.FOLIAGE_DEFAULT;
+            return FOLIAGE_DEFAULT;
         }
 
         @Override
@@ -25,15 +47,50 @@ public class UCClientSetup {
         }
     };
 
+    private static final BlockTintSource GRASS_TINT = new BlockTintSource() {
+        @Override
+        public int color(BlockState state) {
+            return GrassColor.getDefaultColor();
+        }
+
+        @Override
+        public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+            return BiomeColors.getAverageGrassColor(level, pos);
+        }
+
+        @Override
+        public int colorAsTerrainParticle(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+            return -1;  // break particles are dirt, so no green
+        }
+    };
+
+    private static final BlockTintSource EVERGREEN_TINT = BlockTintSources.constant(FOLIAGE_EVERGREEN);
+    private static final BlockTintSource BIRCH_TINT     = BlockTintSources.constant(FOLIAGE_BIRCH);
+
     public static void registerClientSetup() {
-        for (String name : UCBlocks.LEAVES_MATERIALS) {
-            for (int tier = 0; tier < 2; tier++) {
-                String registryName = (tier == 0 ? "compressed_" : "double_compressed_") + name;
-                var block = UCBlocks.ALL_BLOCKS.get(registryName);
-                if (block != null) {
-                    BlockColorRegistry.register(List.of(FOLIAGE_TINT), block);
-                }
+        // Transparency needs no code here: since 26.1 the game picks the layer
+        // from the texture itself.
+        UCBlocks.ALL_BLOCKS.forEach((name, block) -> registerBlockTint(stripTier(name), block));
+    }
+
+    private static void registerBlockTint(String base, Block block) {
+        if (BIOME_TINTED.contains(base)) {
+            BlockColorRegistry.register(List.of(FOLIAGE_TINT), block);
+        } else if (EVERGREEN.contains(base)) {
+            BlockColorRegistry.register(List.of(EVERGREEN_TINT), block);
+        } else if (BIRCH.contains(base)) {
+            BlockColorRegistry.register(List.of(BIRCH_TINT), block);
+        } else if (GRASS_TINTED.contains(base)) {
+            BlockColorRegistry.register(List.of(GRASS_TINT), block);
+        }
+    }
+
+    private static String stripTier(String registryName) {
+        for (String prefix : ModConstants.TIER_PREFIXES) {
+            if (registryName.startsWith(prefix + "_")) {
+                return registryName.substring(prefix.length() + 1);
             }
         }
+        return registryName;
     }
 }
