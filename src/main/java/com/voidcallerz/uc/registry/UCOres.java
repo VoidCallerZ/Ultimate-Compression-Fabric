@@ -8,7 +8,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.core.registries.Registries;
@@ -49,11 +49,11 @@ public class UCOres {
 
             BlockBehaviour.Properties props = isNether
                 ? BlockBehaviour.Properties.of()
-                    .mapColor(color).sound(SoundType.NETHERRACK)
+                    .mapColor(color).sound(BlockSoundSets.NETHERRACK)
                     .strength(3.0f, 3.0f)
                     .setId(blockKey)
                 : BlockBehaviour.Properties.of()
-                    .mapColor(color).sound(SoundType.DEEPSLATE)
+                    .mapColor(color).sound(BlockSoundSets.DEEPSLATE)
                     .strength(5.0f, 3.0f).requiresCorrectToolForDrops()
                     .setId(blockKey);
 
@@ -68,7 +68,10 @@ public class UCOres {
             // BlockItem also needs setId() in 1.21.2
             ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM,
                 Identifier.fromNamespaceAndPath(ModConstants.MOD_ID, name));
-            BlockItem item = new BlockItem(block, new Item.Properties().setId(itemKey));
+            // Use the block's name; setId() alone makes it look for "item.uc.x"
+            BlockItem item = new BlockItem(block, new Item.Properties()
+                .setId(itemKey)
+                .overrideDescription(block.getDescriptionId()));
             Registry.register(BuiltInRegistries.ITEM,
                 Identifier.fromNamespaceAndPath(ModConstants.MOD_ID, name), item);
         }
