@@ -289,7 +289,7 @@ def generate_placed_features(resource_path: Path) -> int:
 # =============================================================================
 
 # Set to "forge" for Forge builds, "neoforge" for NeoForge builds
-LOADER = "neoforge"
+LOADER = "fabric"
 
 # Set to "1.21.4" for 1.21.4+ (generates assets/<mod>/items/ client item JSONs)
 # Set to "1.21.1" for 1.21.1/1.21.2/1.21.3
@@ -301,6 +301,9 @@ def generate_biome_modifiers(resource_path: Path) -> int:
     (one overworld, one nether) to avoid the silent 4-ore limit in 1.21.2+.
     For Forge, generates one file per ore as required.
     """
+    if LOADER == "fabric":
+        return 0  # Fabric has no biome modifier files; UCOreGen.java adds the ores
+
     out_base = resource_path / "data" / MOD_ID / LOADER / "biome_modifier"
     count = 0
 
