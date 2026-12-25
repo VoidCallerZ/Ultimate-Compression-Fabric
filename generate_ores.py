@@ -292,6 +292,9 @@ def generate_placed_features(resource_path: Path) -> int:
 LOADER = "fabric"
 
 def generate_biome_modifiers(resource_path: Path) -> int:
+    if LOADER == "fabric":
+        return 0  # Fabric has no biome modifier files; UCOreGen.java adds the ores
+
     out_base = resource_path / "data" / MOD_ID / LOADER / "biome_modifier"
     count = 0
     for ore in ORES:
@@ -468,7 +471,7 @@ def update_lang(resource_path: Path) -> int:
 
     count = 0
     for ore in ORES:
-        key = f"item.{MOD_ID}.{ore['name']}"
+        key = f"block.{MOD_ID}.{ore['name']}"
         if key not in entries:
             entries[key] = ore["display"]
             count += 1
