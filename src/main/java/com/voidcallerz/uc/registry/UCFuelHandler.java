@@ -53,6 +53,7 @@ public class UCFuelHandler {
     public static void register() {
         // Item fuels
         FuelRegistry.INSTANCE.add(UCItemRegistry.ALL_ITEMS.get("compressed_coal"),      14400);
+        FuelRegistry.INSTANCE.add(UCItemRegistry.ALL_ITEMS.get("compressed_charcoal"),  14400);
         FuelRegistry.INSTANCE.add(UCItemRegistry.ALL_ITEMS.get("compressed_blaze_rod"), 11200);
         FuelRegistry.INSTANCE.add(UCItemRegistry.ALL_ITEMS.get("compressed_stick"),     900);
 

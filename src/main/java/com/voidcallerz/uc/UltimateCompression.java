@@ -1,8 +1,10 @@
 package com.voidcallerz.uc;
 
+import com.voidcallerz.uc.command.UCDebugCommand;
 import com.voidcallerz.uc.registry.*;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
 public class UltimateCompression implements ModInitializer {
@@ -33,6 +35,11 @@ public class UltimateCompression implements ModInitializer {
         UCOreGen.register();
         // 10. Armor effects — registers tick event callback
         UCArmorEffects.register();
+        // 11. Test commands (/uc blocks, /uc clear, /uc audit). Only when started
+        //    from the project (runClient/runServer), never in a released jar.
+        if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
+            UCDebugCommand.register();
+        }
 
         LOGGER.info("{} is loading — {} tiers, auto-registration active.",
             ModConstants.MOD_NAME, ModConstants.TIER_COUNT);
