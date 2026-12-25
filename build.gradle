@@ -19,7 +19,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"modid" {
+		"uc" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
